@@ -19,4 +19,4 @@ npx http-server . -p 8080 -c-1
 
 Push lên `main` là GitHub Pages tự cập nhật.
 
-Phông chữ [Archivo](https://github.com/Omnibus-Type/Archivo) và [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) dùng giấy phép SIL OFL, kèm trong `assets/fonts/`. Logo công nghệ lấy từ [Simple Icons](https://simpleicons.org) (CC0).
+Phông chữ [Geist và Geist Mono](https://github.com/vercel/geist-font) dùng giấy phép SIL OFL, kèm trong `assets/fonts/`. Logo công nghệ lấy từ [Simple Icons](https://simpleicons.org) (CC0).
