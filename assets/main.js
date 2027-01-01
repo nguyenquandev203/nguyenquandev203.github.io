@@ -78,7 +78,7 @@ function render() {
   const city = url.searchParams.get('noi')
   const found = JOBS.filter(([title, place]) => fold(title).includes(query) && (!city || place === city))
 
-  $('url').replaceChildren(url.host + url.pathname, el('b', decodeURIComponent(url.search)))
+  $('url').replaceChildren(el('span', url.host), url.pathname, el('b', decodeURIComponent(url.search)))
   $('count').textContent = found.length
     ? `${found.length} việc${found.length > LIMIT ? `, hiện ${LIMIT} việc đầu` : ''}`
     : 'Không có việc nào khớp. Thử “thiet ke” hoặc chọn Mọi nơi.'

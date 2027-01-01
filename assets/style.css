@@ -162,6 +162,8 @@ footer a + a { margin-left: 24px }
 }
 
 @media (max-width: 560px) {
+  /* Màn hình hẹp: bỏ tên miền để luôn thấy phần bộ lọc */
+  #url span { display: none }
   .name svg:first-child { margin-right: 1em }
 }
 
