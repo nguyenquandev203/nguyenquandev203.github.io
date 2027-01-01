@@ -198,15 +198,15 @@ const dots = (() => {
 
 /* ---------- Cuộn trang ---------- */
 
-const cards = all('.project')
-cards.forEach((card, i) => card.style.setProperty('--i', i))
+const projects = all('.project')
+projects.forEach((card, i) => card.style.setProperty('--i', i))
 
 const progress = document.querySelector('.progress')
 function onScroll() {
   progress.style.setProperty('--p', clamp(scrollY / (root.scrollHeight - innerHeight)))
   // Thẻ đang bị thẻ sau che tới đâu thì thu nhỏ và tối đi tới đó
-  cards.forEach((card, i) => {
-    const next = cards[i + 1]
+  projects.forEach((card, i) => {
+    const next = projects[i + 1]
     if (!next || getComputedStyle(card).position !== 'sticky') return card.style.setProperty('--k', 0)
     const gap = next.getBoundingClientRect().top - card.getBoundingClientRect().top
     card.style.setProperty('--k', clamp(1 - gap / card.offsetHeight).toFixed(3))
@@ -308,116 +308,142 @@ if (finePointer && motion) {
   }
 }
 
-/* ---------- Ô tìm việc: URL là nơi duy nhất giữ bộ lọc ---------- */
+/* ---------- Bảng việc: URL giữ bộ lọc, chỉ thẻ thay đổi mới render lại ---------- */
 
 // Dữ liệu mẫu, không phải tin tuyển dụng thật
-const CITIES = { 'ha-noi': 'Hà Nội', 'da-nang': 'Đà Nẵng', 'tp-hcm': 'TP. Hồ Chí Minh' }
+const PLACES = { 'ha-noi': 'Hà Nội', 'da-nang': 'Đà Nẵng', 'tp-hcm': 'TP. Hồ Chí Minh' }
+const MODES = { 'tu-xa': 'Từ xa', 'ket-hop': 'Kết hợp', 'van-phong': 'Tại văn phòng' }
 const JOBS = [
-  ['Kỹ sư Frontend (React)', 'da-nang', 'từ xa', '25 – 40 triệu'],
-  ['Kỹ sư Dữ liệu', 'ha-noi', 'kết hợp', '30 – 45 triệu'],
-  ['Kỹ sư Kiểm thử', 'tp-hcm', 'tại văn phòng', '18 – 28 triệu'],
-  ['Kỹ sư Hệ thống', 'ha-noi', 'tại văn phòng', '28 – 42 triệu'],
-  ['Kế toán tổng hợp', 'ha-noi', 'tại văn phòng', '14 – 20 triệu'],
-  ['Kế toán trưởng', 'da-nang', 'tại văn phòng', '25 – 35 triệu'],
-  ['Thiết kế giao diện', 'tp-hcm', 'từ xa', '20 – 32 triệu'],
-  ['Trưởng nhóm Vận hành', 'da-nang', 'kết hợp', '30 – 45 triệu'],
-  ['Chăm sóc khách hàng', 'tp-hcm', 'kết hợp', '10 – 15 triệu'],
-]
-const LIMIT = 4
-const DELAY = 300
+  ['Kỹ sư Frontend', 'da-nang', 'tu-xa', 25, 40],
+  ['Kỹ sư Dữ liệu', 'ha-noi', 'ket-hop', 30, 45],
+  ['Kỹ sư Kiểm thử', 'tp-hcm', 'van-phong', 18, 28],
+  ['Kỹ sư Hệ thống', 'ha-noi', 'van-phong', 28, 42],
+  ['Thiết kế giao diện', 'tp-hcm', 'tu-xa', 20, 32],
+  ['Trưởng nhóm Vận hành', 'da-nang', 'ket-hop', 30, 45],
+  ['Kế toán trưởng', 'da-nang', 'van-phong', 25, 35],
+  ['Chăm sóc khách hàng', 'tp-hcm', 'ket-hop', 10, 15],
+  ['Quản lý sản phẩm', 'ha-noi', 'tu-xa', 30, 50],
+].map(([name, noi, kieu, min, max]) => ({ name, noi, kieu, min, max }))
+const LIMIT = matchMedia('(max-width: 640px)').matches ? 4 : 6
+const MIN_PAY = 10
+const MAX_PAY = 30
 
-// Bỏ dấu từng ký tự nên độ dài không đổi: vị trí tìm thấy dùng được luôn trên chuỗi gốc
-const fold = (text) =>
-  Array.from(text.normalize('NFC'), (c) => c.normalize('NFD')[0].toLowerCase().replace('đ', 'd')).join('')
+const findJobs = ({ noi, kieu, luong }) => JOBS.filter((job) =>
+  (!noi.length || noi.includes(job.noi)) && (!kieu.length || kieu.includes(job.kieu)) && job.min >= luong)
 
-const findJobs = ({ q, noi }) =>
-  JOBS.filter(([name, place]) => fold(name).includes(fold(q)) && (!noi || place === noi))
-
-function toQuery({ q, noi }) {
+function toQuery({ noi, kieu, luong }) {
   const params = new URLSearchParams()
-  const text = q.trim().replace(/\s+/g, ' ')
-  if (text) params.set('q', text)
-  if (noi) params.set('noi', noi)
-  return params.toString()
+  if (noi.length) params.set('noi', noi)
+  if (kieu.length) params.set('kieu', kieu)
+  if (luong > MIN_PAY) params.set('luong', luong)
+  return params.toString().replaceAll('%2C', ',')
 }
 function fromQuery(query) {
   const params = new URLSearchParams(query)
-  const noi = params.get('noi') ?? ''
-  return { q: params.get('q') ?? '', noi: Object.hasOwn(CITIES, noi) ? noi : '' }
+  // Đi theo thứ tự có sẵn nên giá trị lạ hoặc lặp lại tự rơi ra
+  const pick = (key, known) => Object.keys(known).filter((value) => params.get(key)?.split(',').includes(value))
+  const luong = Math.round(Number(params.get('luong')) / 5) * 5
+  return { noi: pick('noi', PLACES), kieu: pick('kieu', MODES), luong: clamp(luong || MIN_PAY, MIN_PAY, MAX_PAY) }
 }
+
+// Như React.memo: chỉ render khi props khác lần trước
+const needsRender = (before, after) => !before || Object.keys(after).some((key) => before[key] !== after[key])
 
 const form = $('find')
-const input = $('q')
-$('cities').append(...[['', 'Mọi nơi'], ...Object.entries(CITIES)].map(([value, name]) =>
-  el('label', Object.assign(document.createElement('input'), { type: 'radio', name: 'noi', value }), el('span', name))))
-const radios = all('input', $('cities'))
-const current = () => fromQuery(toQuery({ q: input.value, noi: radios.find((r) => r.checked)?.value }))
+const slider = $('luong')
+for (const [id, options] of [['noi', PLACES], ['kieu', MODES]]) {
+  $(id).append(...Object.entries(options).map(([value, name]) =>
+    el('label', Object.assign(document.createElement('input'), { type: 'checkbox', value }), el('span', name))))
+}
+const checked = (id) => all('input:checked', $(id)).map((box) => box.value)
+const current = () => ({ noi: checked('noi'), kieu: checked('kieu'), luong: Number(slider.value) })
 
-function highlight(text, query) {
-  const at = query ? fold(text).indexOf(query) : -1
-  if (at < 0) return el('strong', text)
-  const end = at + query.length
-  return el('strong', text.slice(0, at), el('mark', text.slice(at, end)), text.slice(end))
+const saved = new Set()
+const cards = new Map()
+let memo = true
+let ran = 0
+let naive = 0
+
+function drawCard(card, { job, kept }) {
+  const heart = el('button')
+  heart.type = 'button'
+  heart.className = 'heart'
+  heart.setAttribute('aria-pressed', kept)
+  heart.setAttribute('aria-label', `Lưu việc ${job.name}`)
+  heart.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.8a5 5 0 0 1 7.1-7.1l.7.8.7-.8a5 5 0 0 1 7.1 7.1z"/></svg>'
+  heart.addEventListener('click', () => {
+    saved.has(job.name) ? saved.delete(job.name) : saved.add(job.name)
+    render()
+  })
+  card.node.replaceChildren(el('strong', job.name), el('small', `${PLACES[job.noi]}, ${MODES[job.kieu].toLowerCase()}`), el('em', `${job.min} – ${job.max} triệu`), heart)
 }
 
-const rows = new Map()
-function render() {
+function render({ quiet = false } = {}) {
   const filter = current()
   const query = toQuery(filter)
   const found = findJobs(filter)
-  $('url').replaceChildren(el('span', location.host), '/', el('b', query && `?${decodeURIComponent(query)}`))
-  $('count').textContent = found.length
-    ? `${found.length} việc${found.length > LIMIT ? `, hiện ${LIMIT} việc đầu` : ''}`
-    : 'Không có việc nào khớp. Thử “thiet ke” hoặc chọn Mọi nơi.'
-
-  // Dòng còn lại trượt tới chỗ mới, dòng mới hiện dần
-  const before = new Map([...rows].map(([name, row]) => [name, row.getBoundingClientRect().top]))
   const shown = found.slice(0, LIMIT)
-  const fresh = shown.filter(([name]) => !rows.has(name)).map(([name]) => name)
-  for (const name of rows.keys()) if (!shown.some((job) => job[0] === name)) rows.delete(name)
-  $('results').replaceChildren(...shown.map(([name, place, mode, pay]) => {
-    const row = rows.get(name) ?? el('li')
-    row.replaceChildren(highlight(name, fold(filter.q)), el('small', `${CITIES[place]}, ${mode}`), el('em', pay))
-    rows.set(name, row)
-    return row
-  }))
+  $('url').replaceChildren(el('span', location.host), '/', el('b', query && `?${query}`))
+  $('from').textContent = `${filter.luong} triệu`
+  $('count').textContent = found.length
+    ? `${found.length} việc phù hợp${found.length > LIMIT ? `, hiện ${LIMIT}` : ''}`
+    : 'Không có việc nào khớp. Thử bỏ bớt tiêu chí.'
+
+  const focused = [...cards.values()].find(({ node }) => node.contains(document.activeElement))
+  const before = new Map([...cards].map(([name, { node }]) => [name, node.getBoundingClientRect()]))
+  for (const name of cards.keys()) if (!shown.some((job) => job.name === name)) cards.delete(name)
+  const drawn = []
+  for (const job of shown) {
+    const card = cards.get(job.name) ?? { node: el('li') }
+    const props = { job, kept: saved.has(job.name) }
+    const changed = needsRender(card.props, props)
+    if (changed || !memo) {
+      drawCard(card, props)
+      drawn.push([card.node, changed])
+    }
+    card.props = props
+    cards.set(job.name, card)
+  }
+  $('results').replaceChildren(...shown.map((job) => cards.get(job.name).node))
+  // Gắn lại thẻ làm mất focus, trả về đúng nút vừa bấm
+  focused?.node.querySelector('.heart')?.focus({ preventScroll: true })
+  if (quiet) return
+
+  ran += drawn.length
+  naive += shown.length
+  $('ran').textContent = ran
+  $('naive').textContent = naive
+  for (const [node, useful] of drawn) {
+    const color = useful ? 'var(--accent)' : 'var(--waste)'
+    node.animate({ boxShadow: [`inset 0 0 0 2px ${color}`, 'inset 0 0 0 2px transparent'] }, { duration: 900, easing: 'ease-out' })
+  }
   if (!motion) return
-  for (const [name, row] of rows) {
-    if (fresh.includes(name)) row.animate({ opacity: [0, 1], transform: ['translateX(-14px)', 'none'] }, { duration: 320, easing: 'ease-out' })
-    else {
-      const shift = before.get(name) - row.getBoundingClientRect().top
-      if (shift) row.animate({ transform: [`translateY(${shift}px)`, 'none'] }, { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+  // Thẻ còn lại trượt tới chỗ mới, thẻ mới phóng ra
+  for (const [name, { node }] of cards) {
+    const from = before.get(name)
+    const to = node.getBoundingClientRect()
+    if (!from) node.animate({ opacity: [0, 1], scale: ['.9', '1'] }, { duration: 320, easing: 'ease-out' })
+    else if (from.left !== to.left || from.top !== to.top) {
+      node.animate({ translate: [`${from.left - to.left}px ${from.top - to.top}px`, '0 0'] }, { duration: 460, easing: 'cubic-bezier(.2, .8, .2, 1)' })
     }
   }
 }
 
-// Ô debounce bên cạnh đếm đúng những gì xảy ra ở đây
-let typed = 0
-let ran = 0
-function tick(hit) {
-  const bar = el('i')
-  if (hit) bar.className = 'hit'
-  $('keys').append(bar)
-  while ($('keys').childElementCount > 40) $('keys').firstChild.remove()
-  $('typed').textContent = hit ? typed : ++typed
-  $('ran').textContent = hit ? ++ran : ran
-}
-
 let timer
-function apply({ share = true } = {}) {
-  clearTimeout(timer)
-  const query = toQuery(current())
-  if (share) history.replaceState(null, '', query ? `?${query}` : location.pathname)
+form.addEventListener('input', () => {
   render()
-}
-function onType(options) {
-  tick()
+  // Kéo thanh lương bắn rất nhiều sự kiện, đợi dừng tay mới ghi vào URL
   clearTimeout(timer)
-  timer = setTimeout(() => { tick(true); apply(options) }, DELAY)
-}
-input.addEventListener('input', () => onType())
-$('cities').addEventListener('change', () => apply())
-form.addEventListener('submit', (e) => { e.preventDefault(); apply() })
+  timer = setTimeout(() => {
+    const query = toQuery(current())
+    history.replaceState(null, '', query ? `?${query}` : location.pathname)
+  }, 250)
+})
+form.addEventListener('submit', (e) => e.preventDefault())
+$('memo').addEventListener('click', () => {
+  memo = !memo
+  $('memo').setAttribute('aria-checked', memo)
+})
 $('copy').addEventListener('click', async () => {
   const query = toQuery(current())
   const link = `${location.origin}${location.pathname}${query && `?${query}`}#find`
@@ -427,39 +453,60 @@ $('copy').addEventListener('click', async () => {
 })
 
 const shared = fromQuery(location.search)
-input.value = shared.q
-for (const radio of radios) radio.checked = radio.value === shared.noi
-render()
+for (const box of all('input[type=checkbox]', form)) box.checked = [...shared.noi, ...shared.kieu].includes(box.value)
+slider.value = shared.luong
+render({ quiet: true })
 
-// Chưa ai đụng vào thì tự gõ thử một lần khi cuộn tới
+// Chưa ai đụng vào thì tự chạy thử một lượt khi cuộn tới
 let touched = Boolean(toQuery(shared))
-form.addEventListener('pointerdown', () => { touched = true })
-form.addEventListener('focusin', () => { touched = true })
-async function autoType() {
-  for (const c of 'ky su') {
+const board = form.parentElement
+for (const type of ['pointerdown', 'keydown']) board.addEventListener(type, () => { touched = true })
+async function demo() {
+  const steps = [
+    () => { slider.value = 20 }, () => { slider.value = 25 },
+    () => { all('input', $('kieu'))[0].checked = true }, () => { all('input', $('kieu'))[1].checked = true },
+    () => { saved.add('Kỹ sư Frontend') },
+  ]
+  for (const step of steps) {
+    await wait(750)
     if (touched) return
-    input.value += c
-    onType({ share: false })
-    await wait(130)
+    step()
+    render()
   }
 }
 
-/* ---------- Bốn phép thử chạy thật trên các hàm ở trên ---------- */
+/* ---------- Bốn phép thử chạy thật trên trang này ---------- */
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+// Công thức độ tương phản của WCAG 2
+function contrast(a, b) {
+  const light = (color) => {
+    const [r, g, b] = color.match(/[\d.]+/g).map((n) => n / 255).map((n) => (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4))
+    return .2126 * r + .7152 * g + .0722 * b
+  }
+  const [dark, bright] = [light(a), light(b)].sort((x, y) => x - y)
+  return (bright + .05) / (dark + .05)
+}
 const TESTS = [
-  ['gõ “ke toan” ra Kế toán', () => findJobs({ q: 'ke toan', noi: '' }).length === 2],
-  ['bỏ dấu không lệch vị trí chữ', () => JOBS.every(([name]) => fold(name).length === name.length)],
+  ['lọc nhiều tiêu chí cùng lúc', () =>
+    same(findJobs({ noi: ['ha-noi', 'da-nang'], kieu: ['tu-xa'], luong: 30 }).map((job) => job.name), ['Quản lý sản phẩm'])],
   ['link giữ đúng bộ lọc', () => {
-    const filter = { q: 'kỹ sư', noi: 'ha-noi' }
-    return same(fromQuery(toQuery(filter)), filter)
+    const filter = { noi: ['ha-noi', 'tp-hcm'], kieu: ['ket-hop'], luong: 25 }
+    return same(fromQuery(toQuery(filter)), filter) && same(fromQuery('noi=constructor&luong=abc'), fromQuery(''))
   }],
-  ['nơi làm việc lạ bị bỏ qua', () => fromQuery('noi=constructor').noi === ''],
+  ['lưu một việc chỉ render một thẻ', () => {
+    const list = (kept) => JOBS.map((job) => ({ job, kept: job.name === kept }))
+    const [before, after] = [list(), list(JOBS[0].name)]
+    return after.filter((props, i) => needsRender(before[i], props)).length === 1
+  }],
+  ['màu nhấn đạt tương phản AA', () =>
+    contrast(getComputedStyle($('ran')).color, getComputedStyle(document.body).backgroundColor) >= 4.5],
 ]
 let testing = false
+let tested = false
 async function runTests() {
   if (testing) return
-  testing = true
+  testing = tested = true
   const lines = TESTS.map(([name]) => el('li', name))
   $('tests').replaceChildren(...lines)
   $('verdict').textContent = ''
@@ -478,6 +525,8 @@ async function runTests() {
   testing = false
 }
 $('rerun').addEventListener('click', runTests)
+// Đổi màu hay đổi nền thì thử lại, sau khi màu chuyển xong
+new MutationObserver(() => tested && setTimeout(runTests, 700)).observe(root, { attributeFilter: ['data-accent', 'data-theme'] })
 
 function onSeen(node, action) {
   const watch = new IntersectionObserver(([entry]) => {
@@ -488,16 +537,35 @@ function onSeen(node, action) {
   watch.observe(node)
 }
 onSeen($('tests').parentElement, runTests)
-if (motion) onSeen(input, () => setTimeout(autoType, 700))
+if (motion) onSeen($('results'), demo)
 
-/* ---------- Đường cong chuyển động và Storybook thu nhỏ ---------- */
+/* ---------- Khung co giãn theo trạng thái hồ sơ ---------- */
 
-const eases = all('[data-ease]')
-const ball = document.querySelector('.track i')
-for (const b of eases) b.addEventListener('click', () => {
-  press(eases, b)
-  ball.style.setProperty('--ease', b.dataset.ease)
+const island = $('island')
+const faces = all('.face', island)
+let advancing = true
+function setStep(step) {
+  island.dataset.step = step
+  faces.forEach((face, i) => { face.setAttribute('aria-hidden', i !== step) })
+  const { offsetWidth, offsetHeight } = faces[step]
+  island.style.width = `${offsetWidth}px`
+  island.style.height = `${offsetHeight}px`
+  $('step').textContent = `${step + 1}/${faces.length}`
+}
+const nextStep = () => setStep((Number(island.dataset.step) + 1) % faces.length)
+$('next').addEventListener('click', () => { advancing = false; nextStep() })
+// Đo lại khi phông chữ tải xong, lúc đó chữ mới đúng bề rộng
+setStep(0)
+document.fonts.ready.then(() => setStep(Number(island.dataset.step)))
+if (motion) onSeen(island, async () => {
+  for (let i = 1; i < faces.length; i++) {
+    await wait(1700)
+    if (!advancing) return
+    nextStep()
+  }
 })
+
+/* ---------- Storybook thu nhỏ ---------- */
 
 const stories = all('[data-story]')
 const LABELS = { default: 'Ứng tuyển', loading: '', done: 'Đã nộp', disabled: 'Hết hạn' }
@@ -508,7 +576,16 @@ function setStory(state) {
   button.setAttribute('aria-label', LABELS[state] || 'Đang gửi')
   button.setAttribute('aria-disabled', state === 'disabled')
   press(stories, stories.find((b) => b.dataset.story === state))
+  showProps()
 }
+function showProps() {
+  const radius = $('radius').value
+  $('specimen').style.borderRadius = `${radius}px`
+  $('radiusValue').textContent = `${radius}px`
+  $('props').textContent = `<Button state="${$('specimen').dataset.state}" radius={${radius}} />`
+}
+$('radius').addEventListener('input', showProps)
+showProps()
 for (const b of stories) b.addEventListener('click', () => setStory(b.dataset.story))
 $('specimen').addEventListener('click', async () => {
   const { state } = $('specimen').dataset
