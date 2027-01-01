@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nguyễn Anh Quân, Frontend Developer</title>
+  <meta name="description" content="Dự án của Nguyễn Anh Quân: web tìm việc JobNest, thiệp cưới online và bộ câu hỏi ôn phỏng vấn Front-End, làm bằng React, Next.js, TypeScript.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0a4aa8">
+  <link rel="canonical" href="https://nguyenquandev203.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:url" content="https://nguyenquandev203.github.io/">
+  <meta property="og:title" content="Nguyễn Anh Quân, Frontend Developer">
+  <meta property="og:description" content="Làm web bằng React, Next.js và TypeScript.">
+  <meta property="og:image" content="https://nguyenquandev203.github.io/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/bvp-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    // Chạy trước khi vẽ trang để không nháy sai giao diện sáng/tối
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <script src="assets/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#du-an">Tới phần dự án</a>
+
+  <header class="hero">
+    <div class="sign">
+      <nav aria-label="Chính">
+        <a href="#du-an">Dự án</a>
+        <a href="#cong-nghe">Công nghệ</a>
+        <a href="https://github.com/nguyenquandev203">GitHub</a>
+        <button type="button" id="theme" aria-label="Đổi giao diện sáng hoặc tối">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+        </button>
+      </nav>
+
+      <h1>
+        <span class="sr">Nguyễn Anh Quân</span>
+        <span class="name" aria-hidden="true">
+        <svg class="w w1" viewBox="45 -960 3163 1020" aria-hidden="true"><path d="M368-303L361-700L515-700L515 0L351 0L202-389L192-389L199 0L45 0L45-700L209-700L358-303M581-350Q581-475 626-555Q670-635 745-673Q819-711 909-711Q958-711 997-701Q1036-692 1064-678Q1091-665 1103-652L1103-491L1083-491Q1072-509 1050-526Q1027-543 997-554Q966-565 929-565Q871-565 830-541Q788-518 767-470Q745-422 745-350Q745-280 765-231Q784-182 822-156Q860-131 913-131Q928-131 940-134Q952-137 959-144L959-284L815-284L815-422L1103-422L1103-71Q1060-28 1005-8Q949 11 884 11Q825 11 771-10Q716-32 674-76Q631-120 606-188Q581-256 581-350M1674-248L1674-700L1514-700L1514-270Q1514-235 1506-207Q1497-180 1479-164Q1461-149 1431-149Q1401-149 1383-164Q1364-180 1356-207Q1348-235 1348-270L1348-700L1188-700L1188-248Q1188-176 1210-126Q1231-76 1267-46Q1302-16 1345-2Q1388 11 1431 11Q1474 11 1517-2Q1560-16 1596-46Q1631-76 1653-126Q1674-176 1674-248M1720-675L1720-700L1886-700L1964-365L2010-365L2088-700L2254-700L2254-675L2128-214L2066-214L2066 0L1908 0L1908-213L1846-213M2305-700L2667-700L2667-556L2463-556L2463-408Q2493-419 2525-425Q2557-432 2588-434Q2619-436 2646-433L2646-294L2636-288Q2615-295 2588-296Q2560-297 2528-293Q2496-289 2463-278L2463-144L2667-144L2667 0L2305 0L2305-700M3060-303L3053-700L3207-700L3207 0L3043 0L2894-389L2884-389L2891 0L2737 0L2737-700L2901-700L3050-303"/><path class="mark m1" d="M2447-864L2525-864Q2547-828 2582-806Q2616-785 2668-785L2668-745Q2618-745 2569-759Q2520-773 2491-809L2481-809Q2452-773 2403-759Q2354-745 2304-745L2304-785Q2357-785 2392-807Q2426-829 2447-864"/><path class="mark m2" d="M2486-912Q2431-927 2394-923Q2357-919 2337-904L2329-904L2329-943Q2341-954 2361-963Q2381-973 2413-976Q2444-979 2488-968Q2543-955 2579-955Q2615-956 2635-971L2643-971L2643-932Q2632-922 2612-912Q2592-903 2562-901Q2531-900 2486-912"/></svg>
+        <svg class="w w2" viewBox="5 -960 1638 1020" aria-hidden="true"><path d="M170 0L5 0L5-25L144-700L410-699L549-25L549 0L384 0L359-159L195-159L170 0M256-550L216-297L338-297L298-550M922-303L915-700L1069-700L1069 0L905 0L756-389L746-389L753 0L599 0L599-700L763-700L912-303M1482-421L1482-700L1642-700L1642 0L1482 0L1482-279L1320-279L1320 0L1160 0L1160-700L1320-700L1320-421"/></svg>
+        <svg class="w w3" viewBox="30 -960 2234 1020" aria-hidden="true"><path d="M20-372Q20-490 61-565Q102-640 169-676Q235-712 313-712Q391-712 458-676Q524-640 565-565Q606-490 606-372Q606-259 565-183Q524-107 458-69Q391-31 313-31Q235-31 169-69Q102-107 61-183Q20-259 20-372M184-372Q184-305 202-260Q219-216 249-194Q278-173 313-173Q348-173 378-194Q408-216 426-260Q444-305 444-372Q444-439 426-481Q407-523 378-542Q348-562 313-562Q278-562 249-542Q219-522 202-480Q184-438 184-372M514-32L520-30L520 49Q492 65 460 67Q428 68 394 62Q360 56 326 50Q292 44 260 46Q227 47 198 63L192 61L192-18Q221-35 253-36Q285-37 319-30Q353-24 387-17Q421-11 454-12Q486-14 514-32M240-23L240-48L336-48L336-23M1154-248L1154-700L994-700L994-270Q994-235 986-207Q977-180 959-164Q941-149 911-149Q881-149 863-164Q844-180 836-207Q828-235 828-270L828-700L668-700L668-248Q668-176 690-126Q711-76 747-46Q782-16 825-2Q868 11 911 11Q954 11 997-2Q1040-16 1076-46Q1111-76 1133-126Q1154-176 1154-248M1364 0L1199 0L1199-25L1338-700L1604-699L1743-25L1743 0L1578 0L1553-159L1389-159L1364 0M1450-550L1410-297L1532-297L1492-550L1450-550M2116-303L2109-700L2263-700L2263 0L2099 0L1950-389L1940-389L1947 0L1793 0L1793-700L1957-700L2106-303"/><path class="mark m3" d="M1432-864L1510-864Q1532-828 1567-806Q1601-785 1653-785L1653-745Q1603-745 1554-759Q1505-773 1476-809L1466-809Q1437-773 1388-759Q1339-745 1289-745L1289-785Q1342-785 1377-807Q1411-829 1432-864"/></svg>
+        </span>
+      </h1>
+
+      <div class="intro">
+        <p><strong>Frontend Developer.</strong> Tôi làm web bằng React, Next.js và TypeScript, và để ý giao diện tiếng Việt từ dấu mũ, dấu ngã trở đi.</p>
+        <a class="btn" href="#du-an">Xem dự án</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="du-an" aria-label="Dự án">
+      <article class="project wrap">
+        <div class="head">
+          <h2>JobNest</h2>
+          <p>Trang tìm việc cho ba vai trò: ứng viên, nhà tuyển dụng và quản trị. Từ tìm việc, tạo CV, nộp hồ sơ tới hẹn phỏng vấn và nhắn tin. Công ty và tin tuyển dụng trong ảnh là dữ liệu mẫu.</p>
+        </div>
+
+        <div class="duo">
+          <img class="shot" src="assets/img/jobnest.webp" width="1800" height="828" alt="Trang chủ JobNest: ô tìm việc và thang so sánh năm mức lương cao nhất">
+          <img class="shot phone" src="assets/img/jobnest-mobile.webp" width="640" height="1385" loading="lazy" alt="Danh sách việc làm của JobNest trên điện thoại">
+        </div>
+
+        <div class="detail">
+          <div class="notes">
+            <h3>Bộ lọc nằm trên URL</h3>
+            <p>Gửi link là người khác thấy đúng kết quả đang lọc, nút Back cũng chạy đúng. Không có bản sao trạng thái nào phải đồng bộ.</p>
+            <h3>Mở trang là có việc ngay</h3>
+            <p>Danh sách được dựng sẵn thành HTML tĩnh. Khi dữ liệu đổi, backend báo cho Next.js xoá đúng phần cache liên quan.</p>
+            <h3>Hồ sơ cập nhật tức thời</h3>
+            <p>Nhà tuyển dụng mở CV thì ứng viên thấy liền qua WebSocket, mất mạng thì tự nối lại.</p>
+            <p class="stack">Next.js, TypeScript, Tailwind CSS, React Query, Spring Boot, PostgreSQL. Mã nguồn đang để riêng tư.</p>
+          </div>
+
+          <form class="demo" role="search" aria-labelledby="demo-title">
+            <h3 id="demo-title">Gõ không dấu vẫn ra</h3>
+            <label for="q">Bản thu nhỏ ô tìm việc của JobNest, thử “ke toan” hoặc “da nang”</label>
+            <input id="q" type="search" value="ky su" autocomplete="off" spellcheck="false">
+            <p id="count" role="status"></p>
+            <ul id="results"></ul>
+            <noscript><p>Cần bật JavaScript để dùng ô tìm thử này.</p></noscript>
+          </form>
+        </div>
+      </article>
+
+      <div class="band">
+        <article class="project wrap split">
+          <div class="phones">
+            <img class="shot phone" src="assets/img/thiep-bia.webp" width="640" height="1385" loading="lazy" alt="Bìa thiệp cưới màu đỏ rượu với chữ song hỷ và nút Mở thiệp">
+            <img class="shot phone" src="assets/img/thiep-lich.webp" width="640" height="1385" loading="lazy" alt="Lịch tháng cưới, ngày cưới được đánh dấu bằng hình trái tim">
+          </div>
+          <div class="head">
+            <h2>Mừng cưới online</h2>
+            <p>Thiệp cưới mở trên điện thoại, bìa ghi tên riêng từng khách. Khách xem lịch và đường đi, xác nhận tham dự, gửi lời chúc và quét VietQR để mừng cưới.</p>
+            <p>Mỗi phản hồi lưu thành một file riêng, nên hai người gửi cùng lúc không ghi đè lên nhau. Tên và ngày trong ảnh là mẫu.</p>
+            <p class="stack">Next.js, TypeScript, Vercel Blob.</p>
+          </div>
+        </article>
+      </div>
+
+      <article class="project wrap split flip">
+        <img class="shot" src="assets/img/on-phong-van.webp" width="1600" height="960" loading="lazy" alt="Trang ôn phỏng vấn Front-End với một câu hỏi trắc nghiệm về var, let, const">
+        <div class="head">
+          <h2>Ôn phỏng vấn Front-End</h2>
+          <p>222 câu hỏi tiếng Việt về JavaScript, React, Next.js, CSS và tình huống thực tế. Câu nào đến hạn thì nhắc ôn lại, có chế độ thi thử 10 câu và phím tắt để học nhanh.</p>
+          <p>Viết bằng HTML, CSS, JavaScript thuần. Tiến độ lưu ngay trên trình duyệt, không cần tài khoản.</p>
+          <p><a class="btn" href="https://fe-interview-iota.vercel.app">Mở trang ôn tập</a></p>
+        </div>
+      </article>
+
+      <p class="older wrap">Trước đó: <a href="https://github.com/nguyenquandev203/manageHotel_php">quản lý khách sạn bằng PHP</a>, năm 2024.</p>
+    </section>
+
+    <section id="cong-nghe" class="wrap tech">
+      <h2>Công nghệ đã dùng</h2>
+      <dl>
+        <div><dt>Giao diện</dt><dd>React, Next.js, TypeScript, Tailwind CSS, Radix UI</dd></div>
+        <div><dt>Dữ liệu và form</dt><dd>React Query, React Hook Form, Zod, WebSocket</dd></div>
+        <div><dt>Kiểm thử</dt><dd>Jest, Testing Library, MSW, Playwright, Storybook kèm kiểm tra WCAG 2.1 AA</dd></div>
+        <div><dt>Phía sau</dt><dd>Spring Boot, PostgreSQL, PHP</dd></div>
+        <div><dt>Quy trình</dt><dd>Git, pull request, GitHub Actions, Vercel</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p class="bye"><a href="https://github.com/nguyenquandev203">Xem thêm trên GitHub</a></p>
+    <p class="fine">Trang này viết bằng HTML, CSS và JavaScript thuần, <a href="https://github.com/nguyenquandev203/nguyenquandev203.github.io">mã nguồn ở đây</a>. Chữ tiêu đề là Phudu của Dương Trần, lấy cảm hứng từ biển hiệu Việt Nam.</p>
+  </footer>
+</body>
+</html>
