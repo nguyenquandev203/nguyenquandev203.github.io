@@ -92,10 +92,8 @@ h1 { container-type: inline-size }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(40px, 7vw, 104px); align-items: center }
 .flip .shot { order: 1 }
 .flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) }
+.wide { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) }
 .split h2 { font-size: clamp(2.25rem, 4.6vw, 3.5rem) }
-.phones { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 28px) }
-.phones .phone:last-child { margin-top: 56px }
-.phones .phone:first-child { margin-bottom: 56px }
 .older { max-width: none; padding-top: 40px }
 .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px }
 
@@ -116,7 +114,7 @@ footer { padding-block: clamp(56px, 7vw, 96px) 40px; border-top: 1px solid var(-
   .name { --u: min(100cqw / 3170, (100svh - 340px) / 3060) }
   .w1 { margin-right: 0 }
   .w2 { margin-right: 20cqw }
-  .project > .head:first-child, .detail, .split, .flip { grid-template-columns: minmax(0, 1fr) }
+  .project > .head:first-child, .detail, .split, .flip, .wide { grid-template-columns: minmax(0, 1fr) }
   .flip .shot { order: 0 }
   .duo { grid-template-columns: minmax(0, 1fr) }
   .duo .phone { display: none }
