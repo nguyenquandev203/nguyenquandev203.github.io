@@ -12,7 +12,7 @@ npx http-server . -p 8080 -c-1
 
 - Chữ và dự án: `index.html`
 - Màu, cỡ chữ, chuyển động: `assets/style.css` (màu nằm ở đầu file: nền tối, nền sáng và bốn màu nhấn)
-- Khung code tự gõ, nền chấm, ô tìm việc, phép thử, chế độ Inspect: `assets/main.js`, chia mục theo chú thích
+- Khung code tự gõ, nền chấm, bảng việc, phép thử, chế độ Inspect: `assets/main.js`, chia mục theo chú thích
 - Ảnh: `assets/img/`. Đổi ảnh khác tỉ lệ thì sửa `width`, `height` trong `index.html`.
 
 Đầu trang được dựng theo khung code: gõ xong dòng nào thì phần có `data-build` trùng với `data-for` của dòng đó hiện ra. Máy bật chế độ giảm chuyển động hoặc tắt JavaScript thì mọi thứ hiện sẵn, đứng yên.
