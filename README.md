@@ -11,12 +11,12 @@ npx http-server . -p 8080 -c-1
 ## Sửa nội dung
 
 - Chữ và dự án: `index.html`
-- Màu, cỡ chữ, chuyển động: `assets/style.css` (màu nằm ở đầu file, có bộ sáng và bộ tối)
-- Ô tìm việc thu nhỏ (bộ lọc nằm trên URL, gõ không dấu vẫn ra): `assets/main.js`
+- Màu, cỡ chữ, chuyển động: `assets/style.css` (màu nằm ở đầu file: nền tối, nền sáng và bốn màu nhấn)
+- Khung code tự gõ, nền chấm, ô tìm việc, phép thử, chế độ Inspect: `assets/main.js`, chia mục theo chú thích
 - Ảnh: `assets/img/`. Đổi ảnh khác tỉ lệ thì sửa `width`, `height` trong `index.html`.
 
-Tên ở đầu trang là nét chữ Be Vietnam Pro chuyển thành SVG, mỗi dấu là một nét riêng để rơi vào chỗ của nó khi mở trang. Trang tắt chuyển động nếu máy bật chế độ giảm chuyển động.
+Đầu trang được dựng theo khung code: gõ xong dòng nào thì phần có `data-build` trùng với `data-for` của dòng đó hiện ra. Máy bật chế độ giảm chuyển động hoặc tắt JavaScript thì mọi thứ hiện sẵn, đứng yên.
 
 Push lên `main` là GitHub Pages tự cập nhật.
 
-Phông chữ [Be Vietnam Pro](https://github.com/bettergui/BeVietnamPro) dùng giấy phép SIL OFL, kèm trong `assets/fonts/`. Logo công nghệ lấy từ [Simple Icons](https://simpleicons.org) (CC0).
+Phông chữ [Archivo](https://github.com/Omnibus-Type/Archivo) và [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) dùng giấy phép SIL OFL, kèm trong `assets/fonts/`. Logo công nghệ lấy từ [Simple Icons](https://simpleicons.org) (CC0).
